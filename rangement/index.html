@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mes affaires rangées</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
+<style>
+  /* Séances 10 à 12 du cours CSC : un explorateur pour de faux. On range, on renomme, on supprime : rien ne se perd. */
+  :root {
+    --encre:#121A24; --encre-doux:#4A5666; --fond:#EEF1F5; --carte:#FFFFFF; --tranche:#C7CEDA; --trait:#D8DEE7;
+    --bleu:#2D6BD4; --bleu-pale:#DCE7F9; --vert:#2E7D54; --vert-pale:#DCEFE4; --ambre:#C9821A; --ambre-pale:#F8ECD6; --rouge:#B23A3A;
+    --display:'Archivo','Segoe UI',system-ui,sans-serif; --corps:'Public Sans','Segoe UI',system-ui,sans-serif; --mono:'IBM Plex Mono','Consolas',monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --encre:#EAEEF4; --encre-doux:#9AA6B6; --fond:#11161D; --carte:#1A222C; --tranche:#3A4655; --trait:#2C3744;
+    --bleu:#6FA0EA; --bleu-pale:#1E2E47; --vert:#6CC094; --vert-pale:#19301F; --ambre:#E0A94E; --ambre-pale:#33280F; --rouge:#E07A7A; } }
+  * { box-sizing:border-box; }
+  body { background:var(--fond); color:var(--encre); font-family:var(--corps); font-size:19px; line-height:1.5; margin:0; padding:0 20px 70px; -webkit-font-smoothing:antialiased; }
+  header { max-width:1400px; margin:0 auto; padding:30px 0 16px; border-bottom:3px solid var(--encre); margin-bottom:20px; }
+  h1 { font-family:var(--display); font-weight:700; font-size:clamp(30px,5vw,44px); line-height:1.05; margin:0 0 8px; letter-spacing:-.02em; }
+  .chapo { font-size:20px; color:var(--encre-doux); margin:0; }
+  .liens { margin-top:10px; display:flex; gap:18px; flex-wrap:wrap; }
+  .liens a { font-family:var(--mono); font-size:15px; color:var(--bleu); text-decoration:underline; text-underline-offset:3px; }
+  .grille { max-width:1400px; margin:0 auto; display:grid; grid-template-columns:400px minmax(0,1fr); gap:22px; align-items:start; }
+  @media (max-width:1000px) { .grille { grid-template-columns:1fr; } }
+
+  /* missions */
+  .missions { background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:16px 18px; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+  .missions h2 { font-family:var(--display); font-size:22px; margin:14px 0 6px; }
+  .missions h2:first-child { margin-top:0; }
+  .mission { border-top:1px solid var(--trait); padding:10px 0; display:grid; grid-template-columns:30px 1fr; gap:4px 10px; }
+  .mission .coche { width:26px; height:26px; border-radius:50%; border:2px solid var(--tranche); display:grid; place-items:center; font-weight:700; font-size:15px; color:transparent; }
+  .mission.fait .coche { background:var(--vert); border-color:var(--vert); color:#fff; }
+  .mission.fait b { text-decoration:line-through; text-decoration-color:var(--vert); }
+  .mission b { font-weight:600; }
+  .mission .voir { grid-column:2; margin:0; font-size:16px; color:var(--encre-doux); }
+  .mission .depanner { grid-column:2; margin:0; font-size:15px; color:var(--ambre); }
+  .mission .choix { grid-column:2; display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .mission .choix button { font:inherit; font-size:15px; padding:6px 10px; border:1px solid var(--tranche); background:var(--carte); color:var(--encre); border-radius:8px; cursor:pointer; }
+  .mission .choix button.bon { background:var(--vert-pale); border-color:var(--vert); color:var(--vert); }
+  .mission .choix button.faux { background:#fbe3e3; border-color:var(--rouge); color:var(--rouge); }
+  .niv { font-family:var(--mono); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; padding:2px 7px; border-radius:5px; margin-left:6px; vertical-align:2px; }
+  .niv-1 { background:var(--vert-pale); color:var(--vert); } .niv-2 { background:var(--bleu-pale); color:var(--bleu); } .niv-3 { background:var(--ambre-pale); color:var(--ambre); }
+  .liste-noms { grid-column:2; font-family:var(--mono); font-size:13px; margin:4px 0 0; padding:0; list-style:none; }
+  .liste-noms li { padding:2px 0; } .liste-noms li.ok { color:var(--vert); }
+  .remise { font:inherit; font-size:16px; margin-top:14px; padding:10px 14px; border:2px solid var(--encre); background:transparent; color:var(--encre); border-radius:8px; cursor:pointer; width:100%; }
+  .bravo { background:var(--vert-pale); color:var(--vert); border-radius:8px; padding:10px 12px; margin-top:10px; font-weight:600; }
+
+  /* l'explorateur */
+  .fenetre { background:#fff; color:#1b1b1b; border:1px solid #aab3c0; border-radius:10px; overflow:hidden; box-shadow:0 18px 40px -20px rgba(0,0,0,.35); user-select:none; font-family:'Segoe UI',system-ui,sans-serif; font-size:16px; }
+  .titre { background:#f3f3f3; padding:8px 14px; display:flex; align-items:center; gap:10px; font-size:15px; border-bottom:1px solid #e1e1e1; }
+  .titre .boutons { margin-left:auto; display:flex; gap:18px; color:#555; }
+  .barre-outils { display:flex; gap:4px; flex-wrap:wrap; padding:6px 10px; border-bottom:1px solid #e5e5e5; background:#fafafa; }
+  .barre-outils button { font:inherit; font-size:14px; padding:6px 10px; border:1px solid transparent; background:none; border-radius:6px; cursor:pointer; color:#1b1b1b; display:flex; gap:6px; align-items:center; }
+  .barre-outils button:hover { background:#e9eef6; }
+  .barre-outils button:disabled { color:#aaa; background:none; cursor:default; }
+  .barre-outils .sep { width:1px; background:#ddd; margin:4px 4px; }
+  .chemin { display:flex; gap:8px; align-items:center; padding:6px 10px; border-bottom:1px solid #e5e5e5; }
+  .chemin button { font:inherit; border:1px solid #ccc; background:#fff; border-radius:6px; padding:3px 10px; cursor:pointer; }
+  .chemin .adresse { flex:1; border:1px solid #ccc; border-radius:6px; padding:4px 10px; font-size:15px; background:#fff; }
+  .corps { display:grid; grid-template-columns:200px 1fr; min-height:440px; }
+  .nav { border-right:1px solid #e5e5e5; padding:8px 4px; background:#fbfbfb; }
+  .nav button { display:flex; gap:8px; align-items:center; width:100%; font:inherit; font-size:15px; text-align:left; padding:7px 10px; border:0; background:none; border-radius:6px; cursor:pointer; color:#1b1b1b; }
+  .nav button:hover { background:#eef2f8; } .nav button.ici { background:#dce7f9; }
+  .nav button.cible { outline:2px dashed #2d6bd4; }
+  .zone { padding:12px; position:relative; outline:none; }
+  .zone.grandes { display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; }
+  .el { touch-action:none; width:116px; padding:8px 6px; border-radius:6px; text-align:center; cursor:default; border:1px solid transparent; position:relative; }
+  .el:hover { background:#eef2f8; } .el.sel { background:#cce0fb; border-color:#9cc0f0; }
+  .el.cible { outline:2px dashed #2d6bd4; }
+  .el.coupe { opacity:.45; }
+  .el .ic { font-size:44px; line-height:1.1; display:block; }
+  .el .nom { font-size:14px; word-break:break-word; display:block; }
+  .zone.details .el { width:auto; display:grid; grid-template-columns:28px minmax(0,1fr) 150px 130px; text-align:left; align-items:center; gap:8px; padding:4px 8px; }
+  .zone.details .el .ic { font-size:20px; }
+  .entete-details { display:none; } .zone.details .entete-details { display:grid; grid-template-columns:28px minmax(0,1fr) 150px 130px; gap:8px; padding:4px 8px; font-size:13px; color:#666; border-bottom:1px solid #e5e5e5; }
+  .el .info { display:none; font-size:13px; color:#666; } .zone.details .el .info { display:block; }
+  .el input { width:100%; font:inherit; font-size:14px; padding:2px 4px; border:1px solid #2d6bd4; }
+  .bulle { position:absolute; z-index:5; background:#fffbe0; color:#222; border:1px solid #c9a227; border-radius:6px; padding:8px 10px; font-size:13px; width:260px; box-shadow:0 6px 16px rgba(0,0,0,.2); text-align:left; }
+  .vide { color:#888; padding:30px; text-align:center; width:100%; }
+  .menu { position:fixed; z-index:20; background:#fff; color:#1b1b1b; border:1px solid #ccc; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:4px; min-width:200px; font-family:'Segoe UI',system-ui,sans-serif; font-size:15px; }
+  .menu button { display:block; width:100%; text-align:left; font:inherit; border:0; background:none; padding:7px 12px; border-radius:5px; cursor:pointer; color:inherit; }
+  .menu button:hover { background:#e9eef6; } .menu button:disabled { color:#aaa; background:none; }
+  .menu hr { border:0; border-top:1px solid #e5e5e5; margin:4px 0; }
+  .ce-pc { padding:20px; }
+  .disque { display:flex; gap:16px; align-items:center; border:1px solid #e1e1e1; border-radius:8px; padding:14px; max-width:420px; }
+  .disque .barre { height:14px; background:#e5e5e5; border-radius:3px; overflow:hidden; margin:6px 0 4px; }
+  .disque .barre i { display:block; height:100%; width:53%; background:#2d6bd4; }
+  .dialogue { position:fixed; inset:0; background:rgba(0,0,0,.35); display:grid; place-items:center; z-index:30; }
+  .dialogue .boite { background:#fff; color:#1b1b1b; border-radius:10px; padding:20px 22px; max-width:420px; font-family:'Segoe UI',system-ui,sans-serif; }
+  .dialogue .boite .act { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  .dialogue button { font:inherit; padding:7px 16px; border-radius:6px; border:1px solid #bbb; background:#f5f5f5; cursor:pointer; }
+  .dialogue button.oui { background:#2d6bd4; color:#fff; border-color:#2d6bd4; }
+  .etat { font-size:14px; color:#555; padding:4px 12px; border-top:1px solid #e5e5e5; background:#fafafa; }
+  .seance9 { max-width:1400px; margin:0 auto 18px; background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:12px 16px; font-size:17px; }
+  .seance9 a { color:var(--bleu); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mes affaires rangées</h1>
+  <p class="chapo">Un explorateur pour de faux. On range, on renomme, on supprime : rien ne se perd.</p>
+  <div class="liens"><a href="../">Banc d'essai, niveau 1</a><a href="../windows/">Bureau Windows</a><a href="../windows/niveau2/">Bureau Windows, niveau 2</a></div>
+</header>
+<p class="seance9"><b>Séance 9, on refait tout :</b> refaites les exercices du <a href="../">banc d'essai</a> et les missions du <a href="../windows/">bureau Windows</a>, avec votre cahier.</p>
+
+<div class="grille">
+  <aside class="missions" id="missions" aria-live="polite"></aside>
+  <section>
+    <div class="fenetre" id="fenetre">
+      <div class="titre"><span>📁</span><span id="t-titre">Documents</span><span class="boutons" aria-hidden="true"><span>—</span><span>☐</span><span>✕</span></span></div>
+      <div class="barre-outils" id="outils"></div>
+      <div class="chemin"><button type="button" id="b-retour" aria-label="Retour">←</button><div class="adresse" id="adresse"></div></div>
+      <div class="corps"><nav class="nav" id="nav"></nav><div class="zone grandes" id="zone" tabindex="0"></div></div>
+      <div class="etat" id="etat"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ——— le contenu de départ ———
+const DOSSIERS0 = [
+  { id: 'documents', nom: 'Documents', parent: null, ic: '📄' },
+  { id: 'images', nom: 'Images', parent: null, ic: '🖼️' },
+  { id: 'telech', nom: 'Téléchargements', parent: null, ic: '⬇️' },
+  { id: 'vacances', nom: 'Vacances', parent: 'images' },
+  { id: 'monDossier', nom: 'Mon dossier', parent: 'documents' },
+];
+const F = (id, nom, ext, dossier, date) => ({ id, nom, ext, dossier, date });
+const FICHIERS0 = [
+  F('lettre', 'Lettre_mairie', 'txt', 'documents', '2026-10-02'), F('budget', 'Budget', 'xlsx', 'documents', '2026-09-15'), F('tarte', 'Recette_tarte', 'docx', 'documents', '2026-06-21'),
+  F('nouveau', 'Nouveau document', 'txt', 'documents', '2026-11-02'),
+  F('plage', 'Plage', 'jpg', 'images', '2026-07-12'), F('anniv', 'Anniversaire_Lucie', 'jpg', 'images', '2026-03-04'), F('chat', 'Chat', 'jpg', 'images', '2026-01-30'),
+  F('img41', 'IMG_2041', 'jpg', 'images', '2026-08-14'), F('photo', 'photo', 'jpg', 'images', '2026-07-20'),
+  F('img42', 'IMG_2042', 'jpg', 'images', '2026-08-02'), F('img43', 'IMG_2043', 'jpg', 'images', '2026-08-02'), F('img44', 'IMG_2044', 'jpg', 'images', '2026-08-03'),
+  F('img45', 'IMG_2045', 'jpg', 'images', '2026-08-03'), F('img46', 'IMG_2046', 'jpg', 'images', '2026-08-04'),
+  F('scan', 'scan001', 'pdf', 'telech', '2026-11-16'), F('doc1', 'Document1', 'docx', 'telech', '2026-10-03'), F('telechargement', 'telechargement', 'pdf', 'telech', '2026-09-30'),
+  F('recette', 'Recette', 'pdf', 'telech', '2026-11-10'), F('brouillon', 'Brouillon', 'txt', 'telech', '2026-11-12'), F('ticket', 'Vieux_ticket', 'txt', 'telech', '2025-12-24'),
+  F('notice', 'Notice_four', 'pdf', 'telech', '2026-05-18'),
+];
+const RENOMMER = [['scan', '2026-11-16_Facture_EDF'], ['doc1', '2026-10-03_Ordonnance_Dr_Martin'], ['telechargement', '2026-09-30_Avis_impot'],
+  ['nouveau', '2026-11-02_Liste_courses'], ['img41', '2026-08-14_Mariage_Lea'], ['photo', '2026-07-20_Pique_nique']];
+const PHOTOS_VACANCES = ['img42', 'img43', 'img44', 'img45', 'img46'];
+const PROGRAMME = { txt: 'Bloc-notes', docx: 'Word', xlsx: 'Excel', pdf: 'le lecteur PDF', jpg: 'Photos' };
+const ICONE = { txt: '📝', docx: '📘', xlsx: '📗', pdf: '📕', jpg: '🖼️' };
+const INTERDITS = '\\/:*?"<>|';
+
+// ——— les missions : faire → voir → dépanner ———
+const MISSIONS = [
+  { seance: 'Séance 10 · Où sont mes affaires' },
+  { id: 'm1', niv: 1, faire: 'Ouvrez Documents.', voir: 'Un clic à gauche. Le chemin dit « Ce PC › Documents ».' },
+  { id: 'm2', niv: 1, faire: 'Ouvrez Images.', voir: 'Les photos s\'affichent à droite.' },
+  { id: 'm3', niv: 1, faire: 'Ouvrez Téléchargements.', voir: 'Ce qui vient d\'Internet.' },
+  { id: 'm4', niv: 1, faire: 'Que trouve-t-on dans Téléchargements ?', choix: ['Ce qu\'on récupère sur Internet', 'Les photos de l\'appareil', 'Les programmes'], bon: 0 },
+  { id: 'm5', niv: 2, faire: 'Ouvrez Ce PC. Combien de place reste-t-il sur C: ?', choix: ['112 Go', '237 Go', '125 Go'], bon: 0, depanner: 'Le premier chiffre de « 112 Go libres sur 237 Go ».' },
+  { id: 'm6', niv: 3, faire: 'Affichage : passez en « Détails ».', voir: 'Une liste, avec la date à droite.' },
+  { id: 'm7', niv: 3, faire: 'Triez par date.', voir: 'Le plus récent en haut.', depanner: 'Le bouton « Trier », en haut.' },
+  { seance: 'Séance 11 · Un nom qu\'on retrouvera' },
+  { id: 'm8', niv: 1, faire: 'Renommez ces six fichiers : la date, puis le sujet.', voir: 'Clic droit, « Renommer », puis Entrée.', depanner: 'Ou un clic sur le fichier, puis F2.', noms: true },
+  { id: 'm9', niv: 2, faire: 'Essayez d\'écrire « / » dans un nom.', voir: 'Une bulle jaune refuse le signe.' },
+  { id: 'm10', niv: 3, faire: 'Affichez les extensions des fichiers.', voir: '« Budget » devient « Budget.xlsx ».', depanner: 'Le bouton « Affichage », en haut.' },
+  { id: 'm11', niv: 3, faire: 'Budget.xlsx s\'ouvre avec :', choix: ['Excel', 'Le Bloc-notes', 'Photos'], bon: 0 },
+  { seance: 'Séance 12 · Copier n\'est pas déplacer' },
+  { id: 'm12', niv: 1, faire: 'Copiez « Plage » d\'Images vers Documents.', voir: 'Elle est alors aux deux endroits.', depanner: 'Clic droit, « Copier ». Puis dans Documents : clic droit dans le vide, « Coller ».' },
+  { id: 'm13', niv: 1, faire: 'Déplacez « Recette » de Téléchargements vers Documents.', voir: 'Elle n\'est plus dans Téléchargements.', depanner: '« Couper » au lieu de « Copier ».' },
+  { id: 'm14', niv: 1, faire: 'Supprimez « Brouillon », puis restaurez-le.', voir: 'Il revient dans Téléchargements.', depanner: 'La Corbeille, à gauche. Clic droit, « Restaurer ».' },
+  { id: 'm15', niv: 2, faire: 'Rangez IMG_2042 à IMG_2046 dans Vacances, en une fois.', voir: 'Les cinq partent ensemble.', depanner: 'Ctrl maintenu : un clic sur chacune. Ou Maj : la première, puis la dernière.' },
+  { id: 'm16', niv: 3, faire: 'Jetez « Vieux_ticket », puis videz la corbeille.', voir: 'Cette fois, c\'est définitif.' },
+];
+
+// ——— l'état ———
+let D, Fs, ici, histo, sel, presse, vue, tri, extensions, renomme, faits, vus, bulleVue;
+function depart() {
+  D = DOSSIERS0.map(d => ({ ...d })); Fs = FICHIERS0.map(f => ({ ...f }));
+  ici = 'cepc'; histo = []; sel = new Set(); presse = null; vue = 'grandes'; tri = 'nom'; extensions = false; renomme = null;
+  faits = new Set(); vus = new Set(); bulleVue = false; dernierClic = null;
+}
+let dernierClic = null, nId = 0;
+depart();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const dossier = id => D.find(d => d.id === id);
+const nomAffiche = f => extensions ? `${f.nom}.${f.ext}` : f.nom;
+const contenu = id => {
+  const ds = D.filter(d => d.parent === id && !d.supprime).map(d => ({ ...d, type: 'dossier' }));
+  const fs = Fs.filter(f => f.dossier === id).map(f => ({ ...f, type: 'fichier' }));
+  const cmp = tri === 'date' ? (a, b) => (b.date || '').localeCompare(a.date || '') : (a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true });
+  return [...ds.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), ...fs.sort(cmp)];
+};
+function chemin(id) {
+  if (id === 'cepc') return 'Ce PC'; if (id === 'corbeille') return 'Corbeille';
+  const l = []; for (let d = dossier(id); d; d = dossier(d.parent)) l.unshift(d.nom);
+  return 'Ce PC › ' + l.join(' › ');
+}
+
+// ——— missions ———
+function verifier() {
+  const avant = faits.size;
+  if (vus.has('documents')) faits.add('m1'); if (vus.has('images')) faits.add('m2'); if (vus.has('telech')) faits.add('m3');
+  if (vue === 'details') faits.add('m6'); if (tri === 'date') faits.add('m7');
+  if (RENOMMER.every(([id, n]) => Fs.find(f => f.id === id)?.nom.toLowerCase() === n.toLowerCase())) faits.add('m8');
+  if (bulleVue) faits.add('m9'); if (extensions) faits.add('m10');
+  if (Fs.some(f => f.nom === 'Plage' && f.dossier === 'images') && Fs.some(f => f.nom === 'Plage' && f.dossier === 'documents')) faits.add('m12');
+  const rec = Fs.find(f => f.id === 'recette'); if (rec?.dossier === 'documents') faits.add('m13');
+  const br = Fs.find(f => f.id === 'brouillon'); if (br?.aEteSupprime && br.dossier === 'telech') faits.add('m14');
+  if (Fs.find(f => f.id === 'ticket') === undefined) faits.add('m16');
+  if (faits.size !== avant) missions();
+}
+function missions() {
+  const total = MISSIONS.filter(m => m.id).length;
+  $('missions').innerHTML = MISSIONS.map(m => m.seance ? `<h2>${esc(m.seance)}</h2>` : `<div class="mission ${faits.has(m.id) ? 'fait' : ''}" data-m="${m.id}">
+      <span class="coche">✓</span><div><b>${esc(m.faire)}</b><span class="niv niv-${m.niv}">${['', 'Tout le monde', 'Si ça va vite', 'En réserve'][m.niv]}</span></div>
+      ${m.voir ? `<p class="voir">→ ${esc(m.voir)}</p>` : ''}${m.depanner ? `<p class="depanner">⚠ ${esc(m.depanner)}</p>` : ''}
+      ${m.noms ? `<ul class="liste-noms">${RENOMMER.map(([id, n]) => { const f0 = FICHIERS0.find(f => f.id === id), f = Fs.find(x => x.id === id), ok = f?.nom.toLowerCase() === n.toLowerCase();
+        return `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '·'} ${esc(f0.nom)} → ${esc(n)}</li>`; }).join('')}</ul>` : ''}
+      ${m.choix ? `<div class="choix">${m.choix.map((c, i) => `<button type="button" data-q="${m.id}" data-i="${i}" class="${faits.has(m.id) && i === m.bon ? 'bon' : ''}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`).join('')
+    + (faits.size === total ? '<p class="bravo">Bravo : toutes les missions sont faites !</p>' : `<p class="voir" style="margin-top:10px">${faits.size} mission${faits.size > 1 ? 's' : ''} sur ${total}.</p>`)
+    + '<button type="button" class="remise" id="b-remise">Tout remettre comme au début</button>';
+  $('b-remise').onclick = () => { depart(); dessiner(); missions(); };
+  $('missions').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+    const m = MISSIONS.find(x => x.id === b.dataset.q), i = +b.dataset.i;
+    if (m.id === 'm5' && !vus.has('cepc') && ici !== 'cepc') { b.classList.add('faux'); b.textContent = 'Ouvrez d\'abord Ce PC'; return; }
+    if (i === m.bon) { faits.add(m.id); missions(); } else b.classList.add('faux');
+  });
+}
+
+// ——— dessin ———
+function outils() {
+  const rien = !sel.size || ici === 'cepc', corb = ici === 'corbeille';
+  const b = (id, t, dis) => `<button type="button" data-o="${id}" ${dis ? 'disabled' : ''}>${t}</button>`;
+  $('outils').innerHTML = corb
+    ? b('restaurer', '↩ Restaurer', !sel.size) + b('vider', '🗑 Vider la corbeille', !Fs.some(f => f.dossier === 'corbeille'))
+    : b('nouveau', '📁 Nouveau dossier', ici === 'cepc') + '<span class="sep"></span>' + b('couper', '✂ Couper', rien) + b('copier', '⧉ Copier', rien)
+      + b('coller', '📋 Coller', !presse || ici === 'cepc') + b('renommer', '✎ Renommer', sel.size !== 1) + b('supprimer', '🗑 Supprimer', rien)
+      + '<span class="sep"></span>' + b('affichage', '☰ Affichage ▾') + b('trier', '⇅ Trier ▾');
+}
+function dessiner() {
+  $('t-titre').textContent = ici === 'cepc' ? 'Ce PC' : ici === 'corbeille' ? 'Corbeille' : dossier(ici).nom;
+  $('adresse').textContent = chemin(ici);
+  const navs = [['documents', '📄 Documents'], ['images', '🖼️ Images'], ['telech', '⬇️ Téléchargements'], ['cepc', '💻 Ce PC'], ['corbeille', `🗑 Corbeille`]];
+  const racine = id => { let d = dossier(id); while (d?.parent) d = dossier(d.parent); return d?.id || id; };
+  $('nav').innerHTML = navs.map(([id, t]) => `<button type="button" data-nav="${id}" class="${racine(ici) === id ? 'ici' : ''}">${t}</button>`).join('');
+  const z = $('zone');
+  z.className = 'zone ' + (vue === 'details' ? 'details' : 'grandes');
+  if (ici === 'cepc') {
+    z.className = 'zone ce-pc';
+    z.innerHTML = `<p style="margin:0 0 10px;color:#555">Périphériques et lecteurs</p><div class="disque"><span style="font-size:42px">🖴</span><div style="flex:1"><b>Disque local (C:)</b>
+      <div class="barre"><i></i></div><span style="font-size:14px;color:#555">112 Go libres sur 237 Go</span></div></div>`;
+  } else {
+    const l = ici === 'corbeille' ? Fs.filter(f => f.dossier === 'corbeille').map(f => ({ ...f, type: 'fichier' })) : contenu(ici);
+    z.innerHTML = `<div class="entete-details"><span></span><span>Nom</span><span>${ici === 'corbeille' ? 'Emplacement d\'origine' : 'Modifié le'}</span><span>Type</span></div>`
+      + (l.length ? l.map(x => { const k = x.type === 'dossier' ? 'd:' + x.id : 'f:' + x.id, enRen = renomme === k;
+        const coupe = presse?.mode === 'couper' && presse.ids.includes(k);
+        return `<div class="el ${sel.has(k) ? 'sel' : ''} ${coupe ? 'coupe' : ''}" data-k="${k}" >
+          <span class="ic">${x.type === 'dossier' ? '📁' : ICONE[x.ext] || '📄'}</span>
+          ${enRen ? `<input id="i-ren" value="${esc(x.nom)}" aria-label="Nouveau nom">` : `<span class="nom">${esc(x.type === 'dossier' ? x.nom : nomAffiche(x))}</span>`}
+          <span class="info">${ici === 'corbeille' ? esc(chemin(x.origine)) : x.type === 'dossier' ? '' : fmtDate(x.date)}</span><span class="info">${x.type === 'dossier' ? 'Dossier' : 'Fichier ' + x.ext.toUpperCase()}</span></div>`; }).join('')
+        : `<p class="vide">${ici === 'corbeille' ? 'La corbeille est vide.' : 'Ce dossier est vide.'}</p>`);
+  }
+  const n = ici === 'cepc' ? 0 : (ici === 'corbeille' ? Fs.filter(f => f.dossier === 'corbeille').length : contenu(ici).length);
+  $('etat').textContent = ici === 'cepc' ? '1 élément' : `${n} élément${n > 1 ? 's' : ''}${sel.size ? ` · ${sel.size} sélectionné${sel.size > 1 ? 's' : ''}` : ''}${presse ? ` · ${presse.ids.length} prêt${presse.ids.length > 1 ? 's' : ''} à coller` : ''}`;
+  outils();
+  const inp = $('i-ren'); if (inp) { inp.focus(); inp.select(); }
+  verifier();
+}
+const fmtDate = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '';
+
+// ——— actions ———
+function aller(id, garder = true) { if (id === ici) return; if (garder) histo.push(ici); ici = id; sel.clear(); renomme = null; vus.add(id); fermerMenu(); dessiner(); }
+function nomLibre(nom, ext, dans) {
+  const pris = n => Fs.some(f => f.dossier === dans && f.nom === n && f.ext === ext);
+  if (!pris(nom)) return nom; let n = `${nom} - Copie`, k = 2; while (pris(n)) n = `${nom} - Copie (${k++})`; return n;
+}
+function copier(mode) { if (!sel.size || ici === 'cepc' || ici === 'corbeille') return; presse = { mode, ids: [...sel] }; dessiner(); }
+function coller() {
+  if (!presse || ici === 'cepc' || ici === 'corbeille') return;
+  for (const k of presse.ids) {
+    const [t, id] = k.split(':');
+    if (t === 'f') { const f = Fs.find(x => x.id === id); if (!f) continue;
+      if (presse.mode === 'copier') Fs.push({ ...f, id: 'c' + (++nId), nom: nomLibre(f.nom, f.ext, ici), dossier: ici });
+      else if (f.dossier !== ici) { f.nom = nomLibre(f.nom, f.ext, ici); f.dossier = ici; } }
+    else { const d = dossier(id); if (d && presse.mode === 'couper' && d.id !== ici && !estDans(ici, d.id)) d.parent = ici; }
+  }
+  if (presse.mode === 'couper') presse = null;
+  dessiner();
+}
+const estDans = (id, anc) => { for (let d = dossier(id); d; d = dossier(d.parent)) if (d.id === anc) return true; return false; };
+function deplacer(cles, vers) {
+  let n = 0;
+  for (const k of cles) { const [t, id] = k.split(':');
+    if (t === 'f') { const f = Fs.find(x => x.id === id); if (f && f.dossier !== vers) { f.nom = nomLibre(f.nom, f.ext, vers); f.dossier = vers; n++; } }
+    else { const d = dossier(id); if (d && d.id !== vers && !estDans(vers, d.id)) { d.parent = vers; n++; } } }
+  if (vers === 'vacances' && PHOTOS_VACANCES.every(id => cles.includes('f:' + id))) faits.add('m15');
+  sel.clear(); dessiner(); missions();
+}
+function supprimer() {
+  if (!sel.size || ici === 'cepc') return;
+  for (const k of sel) { const [t, id] = k.split(':');
+    if (t === 'f') { const f = Fs.find(x => x.id === id); if (f) { f.origine = f.dossier; f.dossier = 'corbeille'; f.aEteSupprime = true; } }
+    else { const d = dossier(id); if (d) { d.supprime = true; Fs.filter(f => estDans(f.dossier, d.id)).forEach(f => { f.origine = f.dossier; f.dossier = 'corbeille'; }); } } }
+  sel.clear(); dessiner();
+}
+function restaurer() {
+  for (const k of sel) { const f = Fs.find(x => 'f:' + x.id === k); if (f) { const d = dossier(f.origine); if (d?.supprime) d.supprime = false; f.nom = nomLibre(f.nom, f.ext, f.origine); f.dossier = f.origine; } }
+  sel.clear(); dessiner();
+}
+function confirmer(texte, ok) {
+  const d = document.createElement('div'); d.className = 'dialogue';
+  d.innerHTML = `<div class="boite" role="dialog" aria-modal="true"><b>${esc(texte)}</b><div class="act"><button type="button" class="oui">Oui</button><button type="button">Non</button></div></div>`;
+  document.body.append(d); d.querySelector('.oui').focus();
+  d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.remove(); if (b.classList.contains('oui')) ok(); };
+}
+function vider() {
+  const n = Fs.filter(f => f.dossier === 'corbeille').length; if (!n) return;
+  confirmer(`Voulez-vous vraiment supprimer définitivement ${n > 1 ? `ces ${n} éléments` : 'cet élément'} ?`, () => { Fs = Fs.filter(f => f.dossier !== 'corbeille'); sel.clear(); dessiner(); });
+}
+function nouveauDossier() {
+  if (ici === 'cepc' || ici === 'corbeille') return;
+  let nom = 'Nouveau dossier', k = 2; while (D.some(d => d.parent === ici && d.nom === nom && !d.supprime)) nom = `Nouveau dossier (${k++})`;
+  const id = 'd' + (++nId); D.push({ id, nom, parent: ici }); sel = new Set(['d:' + id]); renomme = 'd:' + id; dessiner();
+}
+function lancerRenommage() { if (sel.size !== 1 || ici === 'cepc' || ici === 'corbeille') return; renomme = [...sel][0]; dessiner(); }
+function finirRenommage(valider) {
+  const inp = $('i-ren'); if (!inp || !renomme) return;
+  const v = inp.value.trim(), [t, id] = renomme.split(':'); renomme = null;
+  if (valider && v) { const x = t === 'f' ? Fs.find(f => f.id === id) : dossier(id); if (x) x.nom = v; }
+  dessiner(); missions();
+}
+function bulle(el, texte) {
+  document.querySelectorAll('.bulle').forEach(b => b.remove());
+  const b = document.createElement('div'); b.className = 'bulle'; b.textContent = texte;
+  el.closest('.el').append(b); b.style.top = '100%'; b.style.left = '0';
+  setTimeout(() => b.remove(), 6000);
+}
+function ouvrir(k) {
+  const [t, id] = k.split(':');
+  if (t === 'd') return aller(id);
+  const f = Fs.find(x => x.id === id); if (!f) return;
+  confirmer(`« ${nomAffiche(f)} » s'ouvrirait avec ${PROGRAMME[f.ext]}. Ici, c'est pour de faux : on ne l'ouvre pas.`, () => {});
+}
+
+// ——— menus ———
+let menuEl = null;
+function fermerMenu() { menuEl?.remove(); menuEl = null; }
+function menu(x, y, items) {
+  fermerMenu(); menuEl = document.createElement('div'); menuEl.className = 'menu';
+  menuEl.innerHTML = items.map(i => i === '-' ? '<hr>' : `<button type="button" ${i[2] ? 'disabled' : ''}>${esc(i[0])}</button>`).join('');
+  document.body.append(menuEl);
+  const r = menuEl.getBoundingClientRect(); menuEl.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; menuEl.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+  const actifs = items.filter(i => i !== '-');
+  menuEl.querySelectorAll('button').forEach((b, n) => b.onclick = () => { fermerMenu(); actifs[n][1](); });
+}
+document.addEventListener('click', e => { if (menuEl && !menuEl.contains(e.target)) fermerMenu(); });
+
+$('outils').addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o, r = b.getBoundingClientRect();
+  e.stopPropagation();
+  ({ nouveau: nouveauDossier, couper: () => copier('couper'), copier: () => copier('copier'), coller, renommer: lancerRenommage, supprimer, restaurer, vider,
+     affichage: () => menu(r.left, r.bottom + 4, [[`${vue === 'grandes' ? '● ' : ''}Grandes icônes`, () => { vue = 'grandes'; dessiner(); }], [`${vue === 'details' ? '● ' : ''}Détails`, () => { vue = 'details'; dessiner(); }], '-',
+       [`${extensions ? '☑' : '☐'} Extensions de noms de fichiers`, () => { extensions = !extensions; dessiner(); }]]),
+     trier: () => menu(r.left, r.bottom + 4, [[`${tri === 'nom' ? '● ' : ''}Par nom`, () => { tri = 'nom'; dessiner(); }], [`${tri === 'date' ? '● ' : ''}Par date`, () => { tri = 'date'; dessiner(); }]]) })[o]?.();
+});
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) aller(b.dataset.nav); });
+$('b-retour').onclick = () => { if (histo.length) aller(histo.pop(), false); };
+
+const zone = $('zone');
+zone.addEventListener('click', e => {
+  if (e.target.closest('input')) return;
+  const el = e.target.closest('.el'); if (renomme && !el?.contains($('i-ren'))) return finirRenommage(true);
+  if (!el) { sel.clear(); return dessiner(); }
+  const k = el.dataset.k, ordre = [...zone.querySelectorAll('.el')].map(x => x.dataset.k);
+  if (e.ctrlKey || e.metaKey) { sel.has(k) ? sel.delete(k) : sel.add(k); }
+  else if (e.shiftKey && dernierClic && ordre.includes(dernierClic)) { const [a, b] = [ordre.indexOf(dernierClic), ordre.indexOf(k)].sort((x, y) => x - y); sel = new Set(ordre.slice(a, b + 1)); }
+  else sel = new Set([k]);
+  if (!e.shiftKey) dernierClic = k;
+  dessiner();
+});
+zone.addEventListener('dblclick', e => { const el = e.target.closest('.el'); if (el && ici !== 'corbeille' && !renomme) ouvrir(el.dataset.k); });
+zone.addEventListener('contextmenu', e => {
+  e.preventDefault(); if (ici === 'cepc') return;
+  const el = e.target.closest('.el');
+  if (el && !sel.has(el.dataset.k)) { sel = new Set([el.dataset.k]); dernierClic = el.dataset.k; dessiner(); }
+  if (ici === 'corbeille') return el ? menu(e.clientX, e.clientY, [['Restaurer', restaurer], ['Supprimer définitivement', () => confirmer('Supprimer définitivement cet élément ?', () => { Fs = Fs.filter(f => !sel.has('f:' + f.id)); sel.clear(); dessiner(); })]]) : null;
+  if (el) menu(e.clientX, e.clientY, [['Ouvrir', () => ouvrir(el.dataset.k)], '-', ['Couper', () => copier('couper')], ['Copier', () => copier('copier')], '-', ['Renommer', lancerRenommage, sel.size !== 1], ['Supprimer', supprimer]]);
+  else { sel.clear(); dessiner(); menu(e.clientX, e.clientY, [['Coller', coller, !presse], '-', ['Nouveau dossier', nouveauDossier], '-', ['Trier par nom', () => { tri = 'nom'; dessiner(); }], ['Trier par date', () => { tri = 'date'; dessiner(); }]]); }
+});
+// renommer : Entrée valide, Échap annule, les signes interdits sont refusés avec une bulle (comme Windows)
+zone.addEventListener('keydown', e => {
+  const inp = e.target.closest('#i-ren');
+  if (inp) {
+    if (e.key === 'Enter') { e.preventDefault(); finirRenommage(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finirRenommage(false); }
+    else if (e.key.length === 1 && INTERDITS.includes(e.key)) { e.preventDefault(); bulleVue = true; bulle(inp, 'Un nom de fichier ne peut pas contenir les caractères suivants : \\ / : * ? " < > |'); verifier(); }
+    e.stopPropagation(); return;
+  }
+});
+zone.addEventListener('input', e => { const inp = e.target.closest('#i-ren'); if (!inp) return;
+  const propre = [...inp.value].filter(c => !INTERDITS.includes(c)).join(''); if (propre !== inp.value) { inp.value = propre; bulleVue = true; bulle(inp, 'Un nom de fichier ne peut pas contenir les caractères suivants : \\ / : * ? " < > |'); verifier(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea') || document.querySelector('.dialogue')) return;
+  if (!$('fenetre').contains(document.activeElement) && document.activeElement !== document.body) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); copier('copier'); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'x') { e.preventDefault(); copier('couper'); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); coller(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); if (ici !== 'cepc') { sel = new Set([...zone.querySelectorAll('.el')].map(x => x.dataset.k)); dessiner(); } }
+  else if (e.key === 'F2') { e.preventDefault(); lancerRenommage(); }
+  else if (e.key === 'Delete') { e.preventDefault(); ici === 'corbeille' ? null : supprimer(); }
+  else if (e.key === 'Enter' && sel.size === 1 && ici !== 'corbeille') { e.preventDefault(); ouvrir([...sel][0]); }
+  else if (e.key === 'Backspace') { e.preventDefault(); if (histo.length) aller(histo.pop(), false); }
+});
+// glisser-déposer, fait à la main (pointeur) : sur un dossier de la zone, ou sur un tiroir de gauche = déplacer ; sur la Corbeille = supprimer
+let tir = null;
+const cibleSous = (x, y) => { const t = document.elementFromPoint(x, y); if (!t) return null;
+  const el = t.closest('#zone .el[data-k^="d:"]'), n = t.closest('[data-nav]');
+  if (el && !tir.cles.includes(el.dataset.k)) return { el, id: el.dataset.k.slice(2) };
+  if (n && n.dataset.nav !== 'cepc') return { el: n, id: n.dataset.nav };
+  return null; };
+zone.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.el'); if (!el || e.button !== 0 || renomme || ici === 'corbeille' || ici === 'cepc' || e.ctrlKey || e.shiftKey) return;
+  tir = { x: e.clientX, y: e.clientY, k: el.dataset.k, cles: null, fantome: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!tir) return;
+  if (!tir.cles) {
+    if (Math.hypot(e.clientX - tir.x, e.clientY - tir.y) < 8) return;
+    if (!sel.has(tir.k)) { sel = new Set([tir.k]); dessiner(); }
+    tir.cles = [...sel];
+    tir.fantome = Object.assign(document.createElement('div'), { className: 'menu', textContent: tir.cles.length > 1 ? `${tir.cles.length} éléments` : '1 élément' });
+    tir.fantome.style.pointerEvents = 'none'; tir.fantome.style.padding = '6px 10px'; tir.fantome.style.minWidth = '0'; document.body.append(tir.fantome);
+  }
+  tir.fantome.style.left = e.clientX + 14 + 'px'; tir.fantome.style.top = e.clientY + 10 + 'px';
+  document.querySelectorAll('.cible').forEach(x => x.classList.remove('cible'));
+  cibleSous(e.clientX, e.clientY)?.el.classList.add('cible');
+});
+document.addEventListener('pointerup', e => {
+  if (!tir) return; const t = tir; tir = null;
+  document.querySelectorAll('.cible').forEach(x => x.classList.remove('cible'));
+  if (!t.cles) return; t.fantome.remove(); tir = t; const c = cibleSous(e.clientX, e.clientY); tir = null;
+  if (!c) return;
+  sansClic = true; setTimeout(() => sansClic = false, 0);
+  if (c.id === 'corbeille') { sel = new Set(t.cles); supprimer(); } else deplacer(t.cles, c.id);
+});
+let sansClic = false;
+zone.addEventListener('click', e => { if (sansClic) e.stopImmediatePropagation(); }, true);
+
+dessiner(); missions();
+</script>
+</body>
+</html>

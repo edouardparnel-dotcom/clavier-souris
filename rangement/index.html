@@ -150,34 +150,55 @@ const ICONE = { txt: '📝', docx: '📘', xlsx: '📗', pdf: '📕', jpg: '🖼
 const INTERDITS = '\\/:*?"<>|';
 
 // ——— les missions : faire → voir → dépanner ———
+const R = (n, id) => { const [, nom] = RENOMMER.find(x => x[0] === id), f0 = FICHIERS0.find(f => f.id === id);
+  return { id: 'r' + n, niv: 1, faire: `Renommez « ${f0.nom} » en « ${nom} ».`, voir: n === 1 ? 'Clic droit, « Renommer », j\'écris, puis Entrée.' : '', depanner: n === 1 ? 'Ou un clic sur le fichier, puis F2.' : '' }; };
 const MISSIONS = [
   { seance: 'Séance 10 · Où sont mes affaires' },
-  { id: 'm1', niv: 1, faire: 'Ouvrez Documents.', voir: 'Un clic à gauche. Le chemin dit « Ce PC › Documents ».' },
-  { id: 'm2', niv: 1, faire: 'Ouvrez Images.', voir: 'Les photos s\'affichent à droite.' },
-  { id: 'm3', niv: 1, faire: 'Ouvrez Téléchargements.', voir: 'Ce qui vient d\'Internet.' },
-  { id: 'm4', niv: 1, faire: 'Que trouve-t-on dans Téléchargements ?', choix: ['Ce qu\'on récupère sur Internet', 'Les photos de l\'appareil', 'Les programmes'], bon: 0 },
-  { id: 'm5', niv: 2, faire: 'Ouvrez Ce PC. Combien de place reste-t-il sur C: ?', choix: ['112 Go', '237 Go', '125 Go'], bon: 0, depanner: 'Le premier chiffre de « 112 Go libres sur 237 Go ».' },
-  { id: 'm6', niv: 3, faire: 'Affichage : passez en « Détails ».', voir: 'Une liste, avec la date à droite.' },
-  { id: 'm7', niv: 3, faire: 'Triez par date.', voir: 'Le plus récent en haut.', depanner: 'Le bouton « Trier », en haut.' },
+  { id: 'a1', niv: 1, faire: 'Ouvrez Documents.', voir: 'Un clic à gauche. Le chemin dit « Ce PC › Documents ».' },
+  { id: 'a2', niv: 1, faire: 'Ouvrez Images.', voir: 'Les photos s\'affichent à droite.' },
+  { id: 'a3', niv: 1, faire: 'Ouvrez Téléchargements.', voir: 'Ce qui vient d\'Internet.' },
+  { id: 'a4', niv: 1, faire: 'Que trouve-t-on dans Téléchargements ?', choix: ['Ce qu\'on récupère sur Internet', 'Les photos de l\'appareil', 'Les programmes'], bon: 0 },
+  { id: 'a5', niv: 1, faire: 'Dans Documents, ouvrez « Mon dossier ».', voir: 'Deux clics sur le dossier jaune.' },
+  { id: 'a6', niv: 1, faire: 'Revenez en arrière avec la flèche ←.', voir: 'La flèche à gauche du chemin.' },
+  { id: 'a7', niv: 1, faire: 'Où est rangé « Budget » ?', choix: ['Documents', 'Images', 'Téléchargements'], bon: 0 },
+  { id: 'a8', niv: 1, faire: 'Où est rangé « Chat » ?', choix: ['Documents', 'Images', 'Téléchargements'], bon: 1 },
+  { id: 'a9', niv: 2, faire: 'Dans Images, ouvrez le dossier « Vacances ».', voir: 'Il est vide pour l\'instant.' },
+  { id: 'a10', niv: 2, faire: 'Ouvrez la Corbeille.', voir: 'En bas, à gauche. Elle est vide.' },
+  { id: 'a11', niv: 2, faire: 'Ouvrez Ce PC. Combien de place reste-t-il sur C: ?', choix: ['112 Go', '237 Go', '125 Go'], bon: 0, depanner: 'Le premier chiffre de « 112 Go libres sur 237 Go ».' },
+  { id: 'a12', niv: 2, faire: 'Et quelle est la taille totale du disque ?', choix: ['112 Go', '237 Go', '349 Go'], bon: 1 },
+  { id: 'a13', niv: 3, faire: 'Affichage : passez en « Détails », puis triez par date.', voir: 'Une liste ; le plus récent en haut.', depanner: 'Les boutons « Affichage » et « Trier », en haut.' },
+  { id: 'a14', niv: 3, faire: 'Remettez les grandes icônes, triées par nom.', voir: 'Comme au début.' },
   { seance: 'Séance 11 · Un nom qu\'on retrouvera' },
-  { id: 'm8', niv: 1, faire: 'Renommez ces six fichiers : la date, puis le sujet.', voir: 'Clic droit, « Renommer », puis Entrée.', depanner: 'Ou un clic sur le fichier, puis F2.', noms: true },
-  { id: 'm9', niv: 2, faire: 'Essayez d\'écrire « / » dans un nom.', voir: 'Une bulle jaune refuse le signe.' },
-  { id: 'm10', niv: 3, faire: 'Affichez les extensions des fichiers.', voir: '« Budget » devient « Budget.xlsx ».', depanner: 'Le bouton « Affichage », en haut.' },
-  { id: 'm11', niv: 3, faire: 'Budget.xlsx s\'ouvre avec :', choix: ['Excel', 'Le Bloc-notes', 'Photos'], bon: 0 },
+  R(1, 'scan'), R(2, 'doc1'), R(3, 'telechargement'), R(4, 'nouveau'), R(5, 'img41'), R(6, 'photo'),
+  { id: 'b7', niv: 1, faire: 'Commencez à renommer « Budget », puis annulez avec Échap.', voir: 'Le nom reste « Budget ».' },
+  { id: 'b8', niv: 1, faire: 'Le trait bas « _ », c\'est :', choix: ['La touche 8, sans Maj', 'Maj + 8', 'AltGr + 8'], bon: 0 },
+  { id: 'b9', niv: 2, faire: 'Dans Documents, créez un dossier « 2026_Papiers ».', voir: 'Clic droit dans le vide, « Nouveau dossier », j\'écris le nom, Entrée.' },
+  { id: 'b10', niv: 2, faire: 'Renommez « Mon dossier » avec votre prénom.', voir: 'Le même geste que pour un fichier.' },
+  { id: 'b11', niv: 2, faire: 'Essayez d\'écrire « / » dans un nom.', voir: 'Une bulle jaune refuse le signe.' },
+  { id: 'b12', niv: 3, faire: 'Affichez les extensions des fichiers.', voir: '« Budget » devient « Budget.xlsx ».', depanner: '« Affichage », puis « Extensions de noms de fichiers ».' },
+  { id: 'b13', niv: 3, faire: 'Budget.xlsx s\'ouvre avec :', choix: ['Excel', 'Le Bloc-notes', 'Photos'], bon: 0 },
   { seance: 'Séance 12 · Copier n\'est pas déplacer' },
-  { id: 'm12', niv: 1, faire: 'Copiez « Plage » d\'Images vers Documents.', voir: 'Elle est alors aux deux endroits.', depanner: 'Clic droit, « Copier ». Puis dans Documents : clic droit dans le vide, « Coller ».' },
-  { id: 'm13', niv: 1, faire: 'Déplacez « Recette » de Téléchargements vers Documents.', voir: 'Elle n\'est plus dans Téléchargements.', depanner: '« Couper » au lieu de « Copier ».' },
-  { id: 'm14', niv: 1, faire: 'Supprimez « Brouillon », puis restaurez-le.', voir: 'Il revient dans Téléchargements.', depanner: 'La Corbeille, à gauche. Clic droit, « Restaurer ».' },
-  { id: 'm15', niv: 2, faire: 'Rangez IMG_2042 à IMG_2046 dans Vacances, en une fois.', voir: 'Les cinq partent ensemble.', depanner: 'Ctrl maintenu : un clic sur chacune. Ou Maj : la première, puis la dernière.' },
-  { id: 'm16', niv: 3, faire: 'Jetez « Vieux_ticket », puis videz la corbeille.', voir: 'Cette fois, c\'est définitif.' },
+  { id: 'c1', niv: 1, faire: 'Copiez « Plage » d\'Images vers Documents.', voir: 'Elle est alors aux deux endroits.', depanner: 'Clic droit, « Copier ». Puis dans Documents : clic droit dans le vide, « Coller ».' },
+  { id: 'c2', niv: 1, faire: 'Après une copie, la photo est à :', choix: ['Un seul endroit', 'Deux endroits', 'Dans la corbeille'], bon: 1 },
+  { id: 'c3', niv: 1, faire: 'Déplacez « Recette » de Téléchargements vers Documents.', voir: 'Elle n\'est plus dans Téléchargements.', depanner: '« Couper » au lieu de « Copier ».' },
+  { id: 'c4', niv: 1, faire: 'Glissez « Lettre_mairie » sur « Mon dossier ».', voir: 'Bouton gauche enfoncé, puis on relâche sur le dossier.' },
+  { id: 'c5', niv: 1, faire: 'Supprimez « Brouillon », puis restaurez-le.', voir: 'Il revient dans Téléchargements.', depanner: 'La Corbeille, à gauche. Clic droit, « Restaurer ».' },
+  { id: 'c6', niv: 1, faire: 'Glissez « Notice_four » sur la Corbeille, à gauche.', voir: 'Elle part dans la corbeille.' },
+  { id: 'c7', niv: 2, faire: 'Copiez « Chat » au clavier : Ctrl + C, puis Ctrl + V dans Documents.', voir: 'Rien ne bouge au Ctrl + C : c\'est normal.' },
+  { id: 'c8', niv: 2, faire: 'Déplacez un fichier au clavier : Ctrl + X, puis Ctrl + V.', voir: 'Le fichier pâlit, puis change de place.' },
+  { id: 'c9', niv: 2, faire: 'Collez une photo dans son propre dossier.', voir: 'Windows ajoute « - Copie » au nom.' },
+  { id: 'c10', niv: 2, faire: 'Rangez IMG_2042 à IMG_2046 dans Vacances, en une fois.', voir: 'Les cinq partent ensemble.', depanner: 'Ctrl maintenu : un clic sur chacune. Ou Maj : la première, puis la dernière.' },
+  { id: 'c11', niv: 3, faire: 'Jetez « Vieux_ticket », puis videz la corbeille.', voir: 'Windows demande confirmation.' },
+  { id: 'c12', niv: 3, faire: 'Après « Vider la corbeille », le fichier est :', choix: ['Perdu pour de bon', 'Dans Documents', 'Dans Téléchargements'], bon: 0 },
 ];
 
 // ——— l'état ———
-let D, Fs, ici, histo, sel, presse, vue, tri, extensions, renomme, faits, vus, bulleVue;
+let D, Fs, ici, histo, sel, presse, vue, tri, extensions, renomme, faits, vus, bulleVue, G;
 function depart() {
   D = DOSSIERS0.map(d => ({ ...d })); Fs = FICHIERS0.map(f => ({ ...f }));
   ici = 'cepc'; histo = []; sel = new Set(); presse = null; vue = 'grandes'; tri = 'nom'; extensions = false; renomme = null;
   faits = new Set(); vus = new Set(); bulleVue = false; dernierClic = null;
+  G = {};   // gestes repérés : retour, échap, ctrlC, ctrlV, ctrlX, glisserCorbeille, detailsDate…
 }
 let dernierClic = null, nId = 0;
 depart();
@@ -200,15 +221,20 @@ function chemin(id) {
 
 // ——— missions ———
 function verifier() {
-  const avant = faits.size;
-  if (vus.has('documents')) faits.add('m1'); if (vus.has('images')) faits.add('m2'); if (vus.has('telech')) faits.add('m3');
-  if (vue === 'details') faits.add('m6'); if (tri === 'date') faits.add('m7');
-  if (RENOMMER.every(([id, n]) => Fs.find(f => f.id === id)?.nom.toLowerCase() === n.toLowerCase())) faits.add('m8');
-  if (bulleVue) faits.add('m9'); if (extensions) faits.add('m10');
-  if (Fs.some(f => f.nom === 'Plage' && f.dossier === 'images') && Fs.some(f => f.nom === 'Plage' && f.dossier === 'documents')) faits.add('m12');
-  const rec = Fs.find(f => f.id === 'recette'); if (rec?.dossier === 'documents') faits.add('m13');
-  const br = Fs.find(f => f.id === 'brouillon'); if (br?.aEteSupprime && br.dossier === 'telech') faits.add('m14');
-  if (Fs.find(f => f.id === 'ticket') === undefined) faits.add('m16');
+  const avant = faits.size, f = id => Fs.find(x => x.id === id), oui = (c, id) => c && faits.add(id);
+  oui(vus.has('documents'), 'a1'); oui(vus.has('images'), 'a2'); oui(vus.has('telech'), 'a3'); oui(vus.has('monDossier'), 'a5'); oui(G.retour, 'a6');
+  oui(vus.has('vacances'), 'a9'); oui(vus.has('corbeille'), 'a10');
+  if (vue === 'details' && tri === 'date') { faits.add('a13'); G.detailsDate = true; }
+  oui(G.detailsDate && vue === 'grandes' && tri === 'nom', 'a14');
+  RENOMMER.forEach(([id, n], k) => oui(f(id)?.nom.toLowerCase() === n.toLowerCase(), 'r' + (k + 1)));
+  oui(G.echap, 'b7'); oui(D.some(d => d.parent === 'documents' && !d.supprime && d.nom.trim().toLowerCase() === '2026_papiers'), 'b9');
+  const md = dossier('monDossier'); oui(md && !md.supprime && md.nom.trim() && md.nom.trim().toLowerCase() !== 'mon dossier', 'b10');
+  oui(bulleVue, 'b11'); oui(extensions, 'b12');
+  oui(Fs.some(x => x.nom === 'Plage' && x.dossier === 'images') && Fs.some(x => x.nom === 'Plage' && x.dossier === 'documents'), 'c1');
+  oui(f('recette')?.dossier === 'documents', 'c3'); oui(f('lettre')?.dossier === 'monDossier', 'c4');
+  oui(f('brouillon')?.aEteSupprime && f('brouillon')?.dossier === 'telech', 'c5'); oui(G.glisserCorbeille, 'c6');
+  oui(G.copieClavier, 'c7'); oui(G.deplaceClavier, 'c8'); oui(Fs.some(x => / - Copie/.test(x.nom)), 'c9');
+  oui(f('ticket') === undefined, 'c11');
   if (faits.size !== avant) missions();
 }
 function missions() {
@@ -216,15 +242,13 @@ function missions() {
   $('missions').innerHTML = MISSIONS.map(m => m.seance ? `<h2>${esc(m.seance)}</h2>` : `<div class="mission ${faits.has(m.id) ? 'fait' : ''}" data-m="${m.id}">
       <span class="coche">✓</span><div><b>${esc(m.faire)}</b><span class="niv niv-${m.niv}">${['', 'Tout le monde', 'Si ça va vite', 'En réserve'][m.niv]}</span></div>
       ${m.voir ? `<p class="voir">→ ${esc(m.voir)}</p>` : ''}${m.depanner ? `<p class="depanner">⚠ ${esc(m.depanner)}</p>` : ''}
-      ${m.noms ? `<ul class="liste-noms">${RENOMMER.map(([id, n]) => { const f0 = FICHIERS0.find(f => f.id === id), f = Fs.find(x => x.id === id), ok = f?.nom.toLowerCase() === n.toLowerCase();
-        return `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '·'} ${esc(f0.nom)} → ${esc(n)}</li>`; }).join('')}</ul>` : ''}
       ${m.choix ? `<div class="choix">${m.choix.map((c, i) => `<button type="button" data-q="${m.id}" data-i="${i}" class="${faits.has(m.id) && i === m.bon ? 'bon' : ''}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`).join('')
     + (faits.size === total ? '<p class="bravo">Bravo : toutes les missions sont faites !</p>' : `<p class="voir" style="margin-top:10px">${faits.size} mission${faits.size > 1 ? 's' : ''} sur ${total}.</p>`)
     + '<button type="button" class="remise" id="b-remise">Tout remettre comme au début</button>';
   $('b-remise').onclick = () => { depart(); dessiner(); missions(); };
   $('missions').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const m = MISSIONS.find(x => x.id === b.dataset.q), i = +b.dataset.i;
-    if (m.id === 'm5' && !vus.has('cepc') && ici !== 'cepc') { b.classList.add('faux'); b.textContent = 'Ouvrez d\'abord Ce PC'; return; }
+    if ((m.id === 'a11' || m.id === 'a12') && !vus.has('cepc') && ici !== 'cepc') { b.classList.add('faux'); b.textContent = 'Ouvrez d\'abord Ce PC'; return; }
     if (i === m.bon) { faits.add(m.id); missions(); } else b.classList.add('faux');
   });
 }
@@ -279,6 +303,7 @@ function nomLibre(nom, ext, dans) {
 function copier(mode) { if (!sel.size || ici === 'cepc' || ici === 'corbeille') return; presse = { mode, ids: [...sel] }; dessiner(); }
 function coller() {
   if (!presse || ici === 'cepc' || ici === 'corbeille') return;
+  if (G.clavier === 'couper' && presse.mode === 'couper') G.deplaceClavier = G.deplaceClavier || false;
   for (const k of presse.ids) {
     const [t, id] = k.split(':');
     if (t === 'f') { const f = Fs.find(x => x.id === id); if (!f) continue;
@@ -295,7 +320,7 @@ function deplacer(cles, vers) {
   for (const k of cles) { const [t, id] = k.split(':');
     if (t === 'f') { const f = Fs.find(x => x.id === id); if (f && f.dossier !== vers) { f.nom = nomLibre(f.nom, f.ext, vers); f.dossier = vers; n++; } }
     else { const d = dossier(id); if (d && d.id !== vers && !estDans(vers, d.id)) { d.parent = vers; n++; } } }
-  if (vers === 'vacances' && PHOTOS_VACANCES.every(id => cles.includes('f:' + id))) faits.add('m15');
+  if (vers === 'vacances' && PHOTOS_VACANCES.every(id => cles.includes('f:' + id))) faits.add('c10');
   sel.clear(); dessiner(); missions();
 }
 function supprimer() {
@@ -366,7 +391,7 @@ $('outils').addEventListener('click', e => {
      trier: () => menu(r.left, r.bottom + 4, [[`${tri === 'nom' ? '● ' : ''}Par nom`, () => { tri = 'nom'; dessiner(); }], [`${tri === 'date' ? '● ' : ''}Par date`, () => { tri = 'date'; dessiner(); }]]) })[o]?.();
 });
 $('nav').addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) aller(b.dataset.nav); });
-$('b-retour').onclick = () => { if (histo.length) aller(histo.pop(), false); };
+$('b-retour').onclick = () => { if (histo.length) { G.retour = true; aller(histo.pop(), false); } };
 
 const zone = $('zone');
 zone.addEventListener('click', e => {
@@ -394,7 +419,7 @@ zone.addEventListener('keydown', e => {
   const inp = e.target.closest('#i-ren');
   if (inp) {
     if (e.key === 'Enter') { e.preventDefault(); finirRenommage(true); }
-    else if (e.key === 'Escape') { e.preventDefault(); finirRenommage(false); }
+    else if (e.key === 'Escape') { e.preventDefault(); G.echap = true; finirRenommage(false); }
     else if (e.key.length === 1 && INTERDITS.includes(e.key)) { e.preventDefault(); bulleVue = true; bulle(inp, 'Un nom de fichier ne peut pas contenir les caractères suivants : \\ / : * ? " < > |'); verifier(); }
     e.stopPropagation(); return;
   }
@@ -405,9 +430,10 @@ document.addEventListener('keydown', e => {
   if (e.target.closest('input, textarea') || document.querySelector('.dialogue')) return;
   if (!$('fenetre').contains(document.activeElement) && document.activeElement !== document.body) return;
   const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); copier('copier'); }
-  else if ((e.ctrlKey || e.metaKey) && k === 'x') { e.preventDefault(); copier('couper'); }
-  else if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); coller(); }
+  if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); if (sel.size) G.clavier = 'copier'; copier('copier'); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'x') { e.preventDefault(); if (sel.size) G.clavier = 'couper'; copier('couper'); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); const m = presse?.mode, n = Fs.length; coller();
+    if (G.clavier === 'copier' && m === 'copier' && Fs.length > n) G.copieClavier = true; if (G.clavier === 'couper' && m === 'couper') G.deplaceClavier = true; verifier(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); if (ici !== 'cepc') { sel = new Set([...zone.querySelectorAll('.el')].map(x => x.dataset.k)); dessiner(); } }
   else if (e.key === 'F2') { e.preventDefault(); lancerRenommage(); }
   else if (e.key === 'Delete') { e.preventDefault(); ici === 'corbeille' ? null : supprimer(); }
@@ -444,7 +470,7 @@ document.addEventListener('pointerup', e => {
   if (!t.cles) return; t.fantome.remove(); tir = t; const c = cibleSous(e.clientX, e.clientY); tir = null;
   if (!c) return;
   sansClic = true; setTimeout(() => sansClic = false, 0);
-  if (c.id === 'corbeille') { sel = new Set(t.cles); supprimer(); } else deplacer(t.cles, c.id);
+  if (c.id === 'corbeille') { G.glisserCorbeille = true; sel = new Set(t.cles); supprimer(); } else deplacer(t.cles, c.id);
 });
 let sansClic = false;
 zone.addEventListener('click', e => { if (sansClic) e.stopImmediatePropagation(); }, true);

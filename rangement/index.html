@@ -200,7 +200,7 @@ function depart() {
   faits = new Set(); vus = new Set(); bulleVue = false; dernierClic = null;
   G = {};   // gestes repérés : retour, échap, ctrlC, ctrlV, ctrlX, glisserCorbeille, detailsDate…
 }
-let dernierClic = null, nId = 0;
+let dernierClic = null, dernierTemps = 0, nId = 0;
 depart();
 
 const $ = id => document.getElementById(id);
@@ -398,14 +398,18 @@ zone.addEventListener('click', e => {
   if (e.target.closest('input')) return;
   const el = e.target.closest('.el'); if (renomme && !el?.contains($('i-ren'))) return finirRenommage(true);
   if (!el) { sel.clear(); return dessiner(); }
-  const k = el.dataset.k, ordre = [...zone.querySelectorAll('.el')].map(x => x.dataset.k);
+  const k = el.dataset.k, ordre = [...zone.querySelectorAll('.el')].map(x => x.dataset.k), maintenant = Date.now();
+  // double-clic repéré ici : le premier clic redessine la zone, donc le « dblclick » du navigateur ne vient pas
+  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && k === dernierClic && maintenant - dernierTemps < 700 && ici !== 'corbeille') {
+    dernierTemps = 0; sel = new Set([k]); return ouvrir(k);
+  }
+  dernierTemps = maintenant;
   if (e.ctrlKey || e.metaKey) { sel.has(k) ? sel.delete(k) : sel.add(k); }
   else if (e.shiftKey && dernierClic && ordre.includes(dernierClic)) { const [a, b] = [ordre.indexOf(dernierClic), ordre.indexOf(k)].sort((x, y) => x - y); sel = new Set(ordre.slice(a, b + 1)); }
   else sel = new Set([k]);
   if (!e.shiftKey) dernierClic = k;
   dessiner();
 });
-zone.addEventListener('dblclick', e => { const el = e.target.closest('.el'); if (el && ici !== 'corbeille' && !renomme) ouvrir(el.dataset.k); });
 zone.addEventListener('contextmenu', e => {
   e.preventDefault(); if (ici === 'cepc') return;
   const el = e.target.closest('.el');

@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QCM · séances 1 à 12 · Cours d'informatique</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plan:#14304f; --plan-2:#1e4672; --papier:#f4f1ea; --carte:#ffffff; --encre:#18222e; --doux:#5b6775;
+  --chantier:#e8692c; --chantier-fonce:#b24d17; --trait:#d9d3c6; --ok:#2e7d5b; --ok-clair:#e8f4ee; --alerte:#b3261e; --alerte-clair:#fdecea;
+  --bleu-clair:#e6eef8; --orange-clair:#fdeee5;
+  --f-titre:'Bricolage Grotesque',system-ui,sans-serif; --f-texte:'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f-texte);color:var(--encre);background:var(--papier);font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-titre);margin:0;text-wrap:balance;line-height:1.15}
+button,input,textarea,select{font:inherit;color:inherit}
+.cache{display:none!important}
+:focus-visible{outline:3px solid var(--chantier);outline-offset:2px}
+a{color:var(--plan-2)}
+/* bandeau du haut */
+.haut{background:var(--plan);color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,2vw)}
+.haut .logo{width:38px;height:38px;border-radius:9px;background:var(--chantier);display:grid;place-items:center;font-family:var(--f-titre);font-weight:800;font-size:19px;flex:none}
+.haut .titre{display:grid;line-height:1.2}
+.haut .titre small{opacity:.75;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.haut .titre b{font-family:var(--f-titre);font-size:19px}
+.haut nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.haut nav a,.haut nav button{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer}
+/* boutons */
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--chantier);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.bleu{background:var(--plan-2)}
+.btn.vert{background:var(--ok)}
+.btn.clair{background:var(--carte);color:var(--plan-2);border:2px solid var(--plan-2)}
+.mini{border:1px solid var(--trait);background:var(--carte);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--plan-2);font-weight:700}
+.mini:hover{border-color:var(--plan-2)}
+/* champs */
+label.champ{display:grid;gap:6px;font-weight:700}
+label.champ span{font-weight:400;color:var(--doux);font-size:14px}
+input[type=text],textarea,select{width:100%;border:2px solid var(--trait);border-radius:10px;padding:10px 12px;background:var(--carte)}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--plan-2);outline:none}
+textarea{resize:vertical}
+.erreur{color:var(--alerte);min-height:1em;margin:0}
+/* cartes et panneaux */
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:16px 18px}
+.etroit{max-width:620px;margin:28px auto;padding:0 16px;display:grid;gap:16px}
+.etroit h1{font-size:30px}
+
+/* QCM des séances 1 à 12 du cours d'informatique (fin 2026). Page autonome : rien n'est envoyé. */
+.q{display:grid;gap:10px}
+.q h2{font-size:19px}
+.q h2 small{display:block;font-family:var(--f-texte);font-weight:400;color:var(--doux);font-size:14px;margin-top:4px}
+.opts{display:grid;gap:8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--trait);border-radius:12px;padding:10px 12px;background:var(--carte);cursor:pointer}
+.opts input{margin-top:4px;flex:none;width:18px;height:18px;accent-color:var(--plan-2)}
+.opts label:has(input:checked){border-color:var(--plan-2);background:var(--bleu-clair)}
+.vf{display:flex;gap:8px}
+.vf label{flex:1;justify-content:center;font-weight:700}
+.corr .opts label.bon{border-color:var(--ok);background:var(--ok-clair)}
+.corr .opts label.faux{border-color:var(--alerte);background:var(--alerte-clair)}
+.explic{border-radius:10px;padding:8px 12px;font-size:15px;background:var(--papier)}
+.explic.ok{background:var(--ok-clair);color:#1f5a40}.explic.ko{background:var(--alerte-clair);color:#8a1d16}
+.score{text-align:center;display:grid;gap:6px}
+.score b{font-family:var(--f-titre);font-size:54px;color:var(--chantier);line-height:1}
+.q.repondu .opts label{cursor:default}
+.q.repondu .opts label.bon{border-color:var(--ok);background:var(--ok-clair)}
+.q.repondu .opts label.faux{border-color:var(--alerte);background:var(--alerte-clair)}
+.valider{justify-self:start}
+.partie{font-family:var(--f-titre);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);margin:14px 4px 0}
+</style>
+</head>
+<body>
+<header class="haut"><div class="logo">?</div><div class="titre"><small>Cours d'informatique · chacun seul</small><b>QCM des séances 1 à 12</b></div></header>
+
+<main class="etroit" id="v-nom">
+  <div class="carte">
+    <h1 style="margin-bottom:8px">Ce que vous savez faire</h1>
+    <p style="margin-top:0">30 questions, environ 20 minutes. Répondez <b>seul</b>, sans regarder le cahier. Après chaque réponse, vous voyez tout de suite si c'est juste, avec une explication. Votre note s'affiche à la fin.</p>
+    <form id="f-nom" style="display:grid;gap:12px" autocomplete="off">
+      <label class="champ" for="prenom">Votre prénom<input type="text" id="prenom" maxlength="40" required></label>
+      <button class="btn" type="submit">Commencer</button>
+    </form>
+  </div>
+</main>
+
+<form class="etroit cache" id="f-quiz" novalidate></form>
+<main class="etroit cache" id="v-resultat"></main>
+
+<script>
+"use strict";
+// type : "un" (une réponse), "vf" (vrai / faux), "plusieurs" (cases à cocher). Les apostrophes du texte sont dans des guillemets doubles.
+const QUESTIONS = [
+ {
+  "id": "q1",
+  "type": "un",
+  "texte": "C'est lui, l'ordinateur : c'est lui qu'on allume.",
+  "pourquoi": "L'unité centrale, le boîtier, garde le travail et démarre la machine. L'écran ne fait qu'afficher.",
+  "partie": "L'ordinateur et la souris",
+  "options": [
+   [
+    "a",
+    "L'écran",
+    false
+   ],
+   [
+    "b",
+    "L'unité centrale (le boîtier)",
+    true
+   ],
+   [
+    "c",
+    "Le clavier",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q2",
+  "type": "vf",
+  "texte": "L'écran est noir : c'est forcément une panne.",
+  "pourquoi": "Faux : c'est presque toujours le bouton de l'écran, ou la mise en veille.",
+  "bon": "faux"
+ },
+ {
+  "id": "q3",
+  "type": "un",
+  "texte": "Pour éteindre l'ordinateur, je fais :",
+  "pourquoi": "On éteint par le menu Démarrer. La prise ou le bouton maintenu font perdre le travail.",
+  "options": [
+   [
+    "a",
+    "Je débranche la prise",
+    false
+   ],
+   [
+    "c",
+    "J'appuie longtemps sur le bouton",
+    false
+   ],
+   [
+    "b",
+    "Démarrer, le bouton Marche, puis Arrêter",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q4",
+  "type": "un",
+  "texte": "Pour ouvrir un dossier, je fais :",
+  "pourquoi": "Un clic choisit (l'objet se colore en bleu). Deux clics ouvrent.",
+  "options": [
+   [
+    "b",
+    "Deux clics rapprochés",
+    true
+   ],
+   [
+    "a",
+    "Un clic",
+    false
+   ],
+   [
+    "c",
+    "Un clic droit",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q5",
+  "type": "un",
+  "texte": "Un rond tourne à l'écran. Je…",
+  "pourquoi": "Le rond qui tourne veut dire « je travaille ». Cliquer encore ne fait qu'ajouter des ordres.",
+  "options": [
+   [
+    "a",
+    "clique plusieurs fois pour aller plus vite",
+    false
+   ],
+   [
+    "c",
+    "éteins l'ordinateur",
+    false
+   ],
+   [
+    "b",
+    "attends : l'ordinateur travaille",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q6",
+  "type": "vf",
+  "texte": "Le bouton de droite de la souris sert à ouvrir.",
+  "pourquoi": "Faux : il ouvre une petite liste de choix. Pour ouvrir, ce sont deux clics du bouton de gauche.",
+  "bon": "faux"
+ },
+ {
+  "id": "q7",
+  "type": "un",
+  "texte": "Le menu Démarrer se trouve :",
+  "pourquoi": "Tout en bas à gauche, dans la barre des tâches. Tous les programmes y sont.",
+  "partie": "Windows et le clavier",
+  "options": [
+   [
+    "a",
+    "Tout en haut à droite",
+    false
+   ],
+   [
+    "b",
+    "Tout en bas à gauche",
+    true
+   ],
+   [
+    "c",
+    "Au milieu du bureau",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q8",
+  "type": "un",
+  "texte": "Pour fermer une fenêtre, je clique sur :",
+  "pourquoi": "La croix ferme. Le trait réduit, le carré agrandit.",
+  "options": [
+   [
+    "a",
+    "Le trait",
+    false
+   ],
+   [
+    "b",
+    "Le carré",
+    false
+   ],
+   [
+    "c",
+    "La croix, tout en haut à droite",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q9",
+  "type": "vf",
+  "texte": "Cliquer dans le vide du bureau peut casser quelque chose.",
+  "pourquoi": "Faux : un clic dans le vide désélectionne, c'est tout.",
+  "bon": "faux"
+ },
+ {
+  "id": "q10",
+  "type": "un",
+  "texte": "Tout s'écrit EN MAJUSCULES. Que faire ?",
+  "pourquoi": "La lumière du verrouillage s'éteint, l'écriture redevient normale.",
+  "options": [
+   [
+    "a",
+    "Redémarrer l'ordinateur",
+    false
+   ],
+   [
+    "c",
+    "Effacer et retaper",
+    false
+   ],
+   [
+    "b",
+    "Appuyer une fois sur le verrouillage des majuscules",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q11",
+  "type": "un",
+  "texte": "Pour effacer la lettre juste avant le curseur, j'appuie sur :",
+  "pourquoi": "Retour arrière efface à gauche du curseur. Entrée passe à la ligne, Espace sépare les mots.",
+  "options": [
+   [
+    "b",
+    "Entrée",
+    false
+   ],
+   [
+    "c",
+    "Espace",
+    false
+   ],
+   [
+    "a",
+    "Retour arrière ←",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q12",
+  "type": "un",
+  "texte": "Pour écrire le chiffre 2 avec la rangée du haut :",
+  "pourquoi": "Sans Maj, la touche 2 écrit é. Avec Maj, elle écrit 2.",
+  "options": [
+   [
+    "a",
+    "J'appuie deux fois",
+    false
+   ],
+   [
+    "b",
+    "Je maintiens Maj",
+    true
+   ],
+   [
+    "c",
+    "Je maintiens AltGr",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q13",
+  "type": "un",
+  "texte": "L'arobase @, c'est :",
+  "pourquoi": "On maintient AltGr, on appuie sur la touche à (le 0), on relâche.",
+  "options": [
+   [
+    "a",
+    "AltGr + à",
+    true
+   ],
+   [
+    "b",
+    "Maj + à",
+    false
+   ],
+   [
+    "c",
+    "Deux fois sur à",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q14",
+  "type": "un",
+  "texte": "Quelle adresse mail est bien écrite ?",
+  "pourquoi": "Jamais d'espace dans une adresse mail, ni avant ni après l'arobase.",
+  "options": [
+   [
+    "a",
+    "marie dupont@exemple.fr",
+    false
+   ],
+   [
+    "b",
+    "marie.dupont@exemple.fr",
+    true
+   ],
+   [
+    "c",
+    "marie.dupont @ exemple.fr",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q15",
+  "type": "un",
+  "texte": "J'ai cliqué sur le trait en haut à droite. La fenêtre :",
+  "pourquoi": "Le trait réduit. Un clic sur son icône dans la barre des tâches, et elle revient.",
+  "partie": "Fenêtres, programmes, enregistrer",
+  "options": [
+   [
+    "b",
+    "Est dans la barre des tâches",
+    true
+   ],
+   [
+    "a",
+    "Est fermée",
+    false
+   ],
+   [
+    "c",
+    "Est supprimée",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q16",
+  "type": "un",
+  "texte": "Pour déplacer une fenêtre, je l'attrape par :",
+  "pourquoi": "La bande du haut, avec le nom. On garde le bouton enfoncé et on glisse.",
+  "options": [
+   [
+    "b",
+    "La barre de titre, en haut",
+    true
+   ],
+   [
+    "a",
+    "La croix",
+    false
+   ],
+   [
+    "c",
+    "Le milieu",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q17",
+  "type": "vf",
+  "texte": "Avant d'écrire, je clique dans la bonne fenêtre : c'est celle de devant qui reçoit le clavier.",
+  "pourquoi": "Vrai : sinon, le texte part dans l'autre programme.",
+  "bon": "vrai"
+ },
+ {
+  "id": "q18",
+  "type": "un",
+  "texte": "Je ne trouve pas un programme. Le chemin qui marche toujours :",
+  "pourquoi": "On ouvre Démarrer, on tape les premières lettres, puis Entrée.",
+  "options": [
+   [
+    "a",
+    "Redémarrer",
+    false
+   ],
+   [
+    "c",
+    "Chercher sur le bureau",
+    false
+   ],
+   [
+    "b",
+    "Taper son nom dans Démarrer, puis Entrée",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q19",
+  "type": "un",
+  "texte": "Un programme épinglé à la barre des tâches s'ouvre en :",
+  "pourquoi": "C'est tout l'intérêt : un seul clic, sans chercher.",
+  "options": [
+   [
+    "a",
+    "Un clic",
+    true
+   ],
+   [
+    "b",
+    "Deux clics",
+    false
+   ],
+   [
+    "c",
+    "Un clic droit",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q20",
+  "type": "un",
+  "texte": "Je ferme sans enregistrer. Mon texte :",
+  "pourquoi": "Seul ce qui est enregistré est gardé. Avant de fermer : Ctrl + S.",
+  "options": [
+   [
+    "b",
+    "Est perdu",
+    true
+   ],
+   [
+    "a",
+    "Est dans la corbeille",
+    false
+   ],
+   [
+    "c",
+    "Est dans mon dossier",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q21",
+  "type": "plusieurs",
+  "texte": "Pour enregistrer, je choisis…",
+  "pourquoi": "Enregistrer, c'est donner un nom et une place.",
+  "sous": "Cochez tout ce qui est juste.",
+  "options": [
+   [
+    "nom",
+    "un nom qui dit ce qu'il y a dedans",
+    true
+   ],
+   [
+    "place",
+    "une place : mon dossier",
+    true
+   ],
+   [
+    "couleur",
+    "une couleur",
+    false
+   ],
+   [
+    "mdp",
+    "un mot de passe",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q22",
+  "type": "un",
+  "texte": "Le raccourci pour enregistrer :",
+  "pourquoi": "Ctrl + S enregistre en une fois, sans passer par le menu Fichier.",
+  "options": [
+   [
+    "b",
+    "Ctrl + Z",
+    false
+   ],
+   [
+    "a",
+    "Ctrl + S",
+    true
+   ],
+   [
+    "c",
+    "Alt + F4",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q23",
+  "type": "un",
+  "texte": "Je suis bloqué. Je regarde d'abord :",
+  "pourquoi": "Le cahier d'abord : il contient toutes les fiches depuis la séance 1.",
+  "partie": "Ranger ses fichiers",
+  "options": [
+   [
+    "a",
+    "Le voisin",
+    false
+   ],
+   [
+    "c",
+    "Internet",
+    false
+   ],
+   [
+    "b",
+    "Mon cahier",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q24",
+  "type": "un",
+  "texte": "Une facture récupérée sur Internet arrive d'abord dans :",
+  "pourquoi": "Tout ce qui vient d'Internet arrive dans Téléchargements. Ensuite, on le range.",
+  "options": [
+   [
+    "a",
+    "Images",
+    false
+   ],
+   [
+    "b",
+    "Téléchargements",
+    true
+   ],
+   [
+    "c",
+    "Documents",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q25",
+  "type": "un",
+  "texte": "Je suis perdu dans les dossiers. Je clique :",
+  "pourquoi": "La colonne de gauche ramène toujours à un tiroir connu.",
+  "options": [
+   [
+    "a",
+    "Sur la croix",
+    false
+   ],
+   [
+    "c",
+    "Sur Éteindre",
+    false
+   ],
+   [
+    "b",
+    "Sur Documents, dans la colonne de gauche",
+    true
+   ]
+  ]
+ },
+ {
+  "id": "q26",
+  "type": "un",
+  "texte": "Le meilleur nom pour la facture d'électricité de novembre :",
+  "pourquoi": "La date, puis le sujet : on sait quand, et quoi.",
+  "options": [
+   [
+    "c",
+    "2026-11-16_Facture_EDF",
+    true
+   ],
+   [
+    "a",
+    "scan001",
+    false
+   ],
+   [
+    "b",
+    "Facture",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q27",
+  "type": "un",
+  "texte": "Pour renommer un fichier :",
+  "pourquoi": "Ou un clic sur le fichier, puis la touche F2.",
+  "options": [
+   [
+    "a",
+    "Deux clics",
+    false
+   ],
+   [
+    "b",
+    "Clic droit, puis Renommer",
+    true
+   ],
+   [
+    "c",
+    "Ctrl + S",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q28",
+  "type": "un",
+  "texte": "J'ai COPIÉ la photo dans Documents. Dans Images :",
+  "pourquoi": "Copier laisse l'original à sa place. C'est déplacer (couper) qui le retire.",
+  "options": [
+   [
+    "a",
+    "Elle a disparu",
+    false
+   ],
+   [
+    "b",
+    "Elle est toujours là",
+    true
+   ],
+   [
+    "c",
+    "Elle est dans la corbeille",
+    false
+   ]
+  ]
+ },
+ {
+  "id": "q29",
+  "type": "vf",
+  "texte": "Après « Copier », rien ne bouge à l'écran : c'est normal.",
+  "pourquoi": "Vrai : la copie est faite, même invisible. On va ensuite dans le dossier d'arrivée et on colle.",
+  "bon": "vrai"
+ },
+ {
+  "id": "q30",
+  "type": "un",
+  "texte": "J'ai supprimé une lettre par erreur. Je vais :",
+  "pourquoi": "Tant que la corbeille n'est pas vidée, tout se récupère.",
+  "options": [
+   [
+    "a",
+    "Dans la corbeille, puis Restaurer",
+    true
+   ],
+   [
+    "b",
+    "Dans Ce PC",
+    false
+   ],
+   [
+    "c",
+    "La réécrire",
+    false
+   ]
+  ]
+ }
+];
+const SUR = QUESTIONS.length, CLE = "qcm-info-s1-12";
+const $ = s => document.getElementById(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+const options = q => q.type === "vf" ? [["vrai", "Vrai"], ["faux", "Faux"]] : q.options;
+const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch { return null; } };
+let PRENOM = "";
+
+function juste(q, rep) {
+  if (q.type === "vf") return rep === q.bon;
+  if (q.type === "un") return q.options.find(o => o[0] === rep)?.[2] === true;
+  const bons = q.options.filter(o => o[2]).map(o => o[0]);
+  return Array.isArray(rep) && rep.length === bons.length && bons.every(b => rep.includes(b));
+}
+
+$("f-nom").addEventListener("submit", e => {
+  e.preventDefault();
+  PRENOM = $("prenom").value.trim().replace(/\s+/g, " ").slice(0, 40);
+  if (!PRENOM) { return; }
+  $("v-nom").classList.add("cache");
+  questionnaire();
+});
+
+function questionnaire() {
+  const f = $("f-quiz"); f.classList.remove("cache");
+  f.innerHTML = QUESTIONS.map((q, i) => `${q.partie ? `<p class="partie">${esc(q.partie)}</p>` : ""}<fieldset class="carte q" id="c-${q.id}" style="border:1px solid var(--trait)"><legend class="cache">Question ${i + 1}</legend>
+      <h2>${i + 1}. ${esc(q.texte)}${q.sous ? `<small>${esc(q.sous)}</small>` : ""}</h2>
+      <div class="opts ${q.type === "vf" ? "vf" : ""}">${options(q).map(([v, t]) => `<label><input type="${q.type === "plusieurs" ? "checkbox" : "radio"}" name="${q.id}" value="${v}">${esc(t)}</label>`).join("")}</div>
+      ${q.type === "plusieurs" ? `<button class="btn bleu valider" type="button" data-q="${q.id}">Valider ma réponse</button>` : ""}
+      <p class="explic cache" id="r-${q.id}" role="status"></p>
+    </fieldset>`).join("")
+    + `<p class="erreur" id="e-quiz" role="alert"></p><button class="btn" type="submit">Voir ma note</button>`;
+  f.onsubmit = envoyer;
+  // retour immédiat : un choix (radio) corrige tout de suite ; les cases à cocher attendent « Valider ma réponse »
+  f.addEventListener("change", e => {
+    const q = QUESTIONS.find(x => x.id === e.target.name);
+    if (q && q.type !== "plusieurs") { corriger(q); }
+  });
+  f.querySelectorAll(".valider").forEach(b => {
+    b.addEventListener("click", () => {
+      const q = QUESTIONS.find(x => x.id === b.dataset.q);
+      if (!document.querySelector(`[name="${q.id}"]:checked`)) { $("r-" + q.id).className = "explic ko"; $("r-" + q.id).textContent = "Cochez au moins une case, puis validez."; return; }
+      b.remove();
+      corriger(q);
+    });
+  });
+}
+
+function corriger(q) {
+  const c = $("c-" + q.id);
+  if (c.classList.contains("repondu")) { return; }
+  const vals = [...c.querySelectorAll("input:checked")].map(x => x.value);
+  const rep = q.type === "plusieurs" ? vals : vals[0], ok = juste(q, rep);
+  c.classList.add("repondu");
+  c.querySelectorAll("label").forEach(l => {
+    const inp = l.querySelector("input"), v = inp.value;
+    const estBon = q.type === "vf" ? v === q.bon : q.options.find(o => o[0] === v)[2];
+    if (estBon) { l.classList.add("bon"); } else if (inp.checked) { l.classList.add("faux"); }
+    inp.disabled = true;
+  });
+  const r = $("r-" + q.id);
+  r.className = "explic " + (ok ? "ok" : "ko");
+  r.textContent = (ok ? "✓ Bravo. " : "✗ ") + q.pourquoi;
+  $("e-quiz").textContent = "";
+}
+
+function envoyer(e) {
+  e.preventDefault();
+  const r = {};
+  for (const q of QUESTIONS) {
+    const vals = [...document.querySelectorAll(`[name="${q.id}"]:checked`)].map(x => x.value);
+    if (!vals.length || !$("c-" + q.id).classList.contains("repondu")) {
+      $("e-quiz").textContent = `Il manque la réponse à la question ${QUESTIONS.indexOf(q) + 1}${q.type === "plusieurs" ? " (pensez à « Valider ma réponse »)" : ""}.`;
+      $("c-" + q.id).scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    r[q.id] = q.type === "plusieurs" ? vals : vals[0];
+  }
+  try { localStorage.setItem(CLE, JSON.stringify({ prenom: PRENOM, reponses: r })); } catch {}
+  $("f-quiz").classList.add("cache");
+  resultat(r, PRENOM);
+  window.scrollTo(0, 0);
+}
+
+function resultat(r, prenom) {
+  $("v-nom").classList.add("cache");
+  const score = QUESTIONS.filter(q => juste(q, r[q.id])).length, v = $("v-resultat");
+  v.classList.remove("cache");
+  const mot = score === SUR ? "Parfait ! Tout est acquis." : score >= 24 ? "Très bien. Relisez les corrections en rouge." : score >= 18 ? "Bien. Relisez les corrections et refaites ces gestes avec le cahier." : "Relisez les corrections : on reprend ces gestes ensemble.";
+  v.innerHTML = `<div class="carte score"><span>${esc(prenom)}, votre résultat</span><b>${score} / ${SUR}</b><span>${mot}</span></div>`
+    + QUESTIONS.map((q, i) => {
+      const ok = juste(q, r[q.id]), rep = [].concat(r[q.id]);
+      return `<div class="carte q corr"><h2>${i + 1}. ${esc(q.texte)}</h2>
+        <div class="opts ${q.type === "vf" ? "vf" : ""}">${options(q).map(([val, t, bon]) => {
+          const estBon = q.type === "vf" ? val === q.bon : bon, coche = rep.includes(val);
+          return `<label class="${estBon ? "bon" : coche ? "faux" : ""}"><input type="${q.type === "plusieurs" ? "checkbox" : "radio"}" disabled ${coche ? "checked" : ""}>${esc(t)}</label>`;
+        }).join("")}</div><p class="explic ${ok ? "ok" : "ko"}">${ok ? "✓ " : "✗ "}${esc(q.pourquoi)}</p></div>`;
+    }).join("")
+    + `<p style="text-align:center;margin:18px 0 0"><button class="mini" type="button" id="b-nouveau">Recommencer le QCM</button></p>`;
+  $("b-nouveau").onclick = () => { try { localStorage.removeItem(CLE); } catch {} location.reload(); };
+}
+
+// QCM déjà fait sur ce poste : on réaffiche sa correction
+const deja = lire();
+if (deja?.reponses) { resultat(deja.reponses, deja.prenom || ""); }
+</script>
+</body>
+</html>
